@@ -1,0 +1,1 @@
+*KOSMO DRUMMER STATION - Hardware documentation
