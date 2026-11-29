@@ -5,7 +5,7 @@ For the behavioral spec this hardware must support, see:
 - `openspec/specs/rear-panel-io/spec.md`
 - `openspec/specs/on-device-storage/spec.md`
 
-Full rationale for the decisions below (alternatives considered, trade-offs) is in `openspec/changes/archive/2026-11-27-define-drummer-station-v1/design.md`.
+Full rationale for the decisions below (alternatives considered, trade-offs) is in `openspec/changes/archive/2026-11-27-define-drummer-station-v1/design.md`. Parts list: `hardware/BOM.md`.
 
 ## Compute
 
@@ -39,12 +39,12 @@ Full rationale for the decisions below (alternatives considered, trade-offs) is 
 
 - Primary **selector**: rotary push-encoder. Long-press toggles Play/Edit mode; short-press changes Edit mode page; also used to confirm/save.
 - **BACK** button: discards pending Edit mode changes.
-- **Mode LED**: status only (solid green = Play, solid red = Edit) — there is no separate MODE button.
+- **Mode LED**: RGB (not just bi-color) — status only (solid green = Play, solid red = Edit) today, with blue + mixed colors kept in reserve for future status indication. There is no separate MODE button. Uses 3 of the 74HC595's 8 outputs instead of 2, see `hardware/BOM.md`. Blinks at a 150ms interval until the Pi has finished loading and the Nano↔Pi link is established, instead of showing a solid mode color — matches the pre-handshake blink rate in `kosmo.uno.5-channel-sampler`.
 - **TEMPO** encoder + **TAP** button: live in both Play and Edit mode.
 - **START/STOP** button: toggles the playback clock.
 - **MAIN** encoder: always-live main volume.
 - **CLICK** section: green BPM-indicator LED (pulses at tempo, only while running), fire/audition button, volume encoder, and a **3.5mm headphone jack** for private click monitoring — fed from the same 2i2 right-channel output as the rear CLICK OUT (see Audio Interface), not a separate signal path.
-- Per-trigger (T1-T4): yellow activity LED, a push-encoder ("trigger selector" — turning opens/browses that trigger's sample picker in Edit mode, pressing assigns when the picker is open or fires/auditions the sample at full volume when it's closed), and a volume encoder (sets T<n> VOL, the velocity ceiling).
+- Per-trigger (T1-T4): yellow activity LED, a momentary fire button (always auditions — the assigned sample normally, or the currently-highlighted candidate while that trigger's sample picker is open, for previewing before committing), and one push-encoder whose meaning is mode-dependent: volume (`T<n> VOL`, the velocity ceiling) in Play mode or Edit mode Page 2; browses the sample picker and assigns the highlighted sample (press) in Edit mode Page 1. Not two separate encoders — one encoder, context-dependent.
 
 ## Storage
 
@@ -55,5 +55,5 @@ Full rationale for the decisions below (alternatives considered, trade-offs) is 
 
 - [ ] Piezo trigger input conditioning/protection circuit (see TRIGGERS IN above).
 - [ ] KOSMO CAN-bus frame-level chunking and Song-to-Part mapping (command set itself is now defined, see Rear panel above).
-- [ ] BOM/part numbers for the 74HC165/74HC595 chain length (depends on final encoder/button/LED count).
+- [ ] BOM started (`hardware/BOM.md`) with an estimated 74HC165/74HC595 chain length — recount once the control list is final, and resolve the BOM's own open items (display, power connector, microSD capacity, 2i2 generation).
 - [ ] Velocity-sensing firmware (threshold + peak-capture-window + dead-time) on the Nano's 10-bit muxed ADC — needs to be designed and tuned, not yet proven for this build.

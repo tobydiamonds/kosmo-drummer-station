@@ -15,9 +15,9 @@ There are two firmware targets, split along the hardware boundary described in `
 
 Pure I/O scanner — no mode logic, no display rendering, no audio. Relays structured events to the Pi over serial/USB and accepts LED/output commands back.
 
-- Reads the 74HC165 chain: decodes the primary selector, TEMPO, MAIN, CLICK, and 4x trigger encoders (quadrature), plus TAP/START-STOP/BACK/CLICK-fire/4x trigger-selector button states (short-press vs. long-press per `front-panel-controls`).
+- Reads the 74HC165 chain: decodes the primary selector, TEMPO, MAIN, CLICK, and 4x trigger encoders (quadrature, mode-dependent meaning — see `front-panel-controls`), plus TAP/START-STOP/BACK/CLICK-fire/4x trigger-fire button states (short-press vs. long-press on the primary selector; trigger/CLICK fire buttons are plain momentary, no long-press distinction).
 - Reads the 4 trigger inputs on its native analog pins: peak-capture + dead-time velocity sensing (see TODO below — not yet designed).
-- Drives the 74HC595 chain for LED outputs: yellow trigger LEDs, green BPM LED, Mode LED — all driven by commands received from the Pi (the Nano has no tempo/mode state of its own).
+- Drives the 74HC595 chain for LED outputs: yellow trigger LEDs, green BPM LED, Mode LED — all driven by commands received from the Pi (the Nano has no tempo/mode state of its own), **except the Mode LED's 150ms boot-blink**, which the Nano drives locally until it has heard from the Pi at all (it can't wait for a Pi command to know the Pi isn't ready yet) — matches the pre-handshake blink rate in `kosmo.uno.5-channel-sampler`.
 - Sends events upstream: encoder deltas, button edges (with press duration), trigger-hit velocity.
 
 ## Raspberry Pi firmware/software
