@@ -1,0 +1,366 @@
+<title>Piezo Trigger Protection Circuit</title>
+<style>
+  /* layout: header, one schematic figure, a component table, one comparison figure, a tuning note — single column, datasheet rhythm */
+  :root {
+    --bg: hsl(210 20% 97%);
+    --surface: hsl(210 25% 100%);
+    --fg: hsl(215 30% 14%);
+    --muted: hsl(215 15% 42%);
+    --accent: hsl(205 85% 40%);
+    --danger: hsl(5 72% 48%);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: hsl(215 26% 9%);
+      --surface: hsl(215 22% 13%);
+      --fg: hsl(210 25% 92%);
+      --muted: hsl(215 12% 63%);
+      --accent: hsl(205 85% 64%);
+      --danger: hsl(5 78% 62%);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: hsl(215 26% 9%);
+    --surface: hsl(215 22% 13%);
+    --fg: hsl(210 25% 92%);
+    --muted: hsl(215 12% 63%);
+    --accent: hsl(205 85% 64%);
+    --danger: hsl(5 78% 62%);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 28px 48px;
+  }
+  main { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px; min-width: 0; }
+
+  h1 {
+    font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.1rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0;
+  }
+  .kicker {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 8px;
+  }
+  .dek {
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    max-width: 62ch;
+    margin: 10px 0 0;
+  }
+  .dek code, p code, td code { font-weight: 600; color: var(--fg); }
+
+  figure { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .figure-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  }
+  .figure-head h2 {
+    font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0;
+  }
+  .badge {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+  .svg-wrap {
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+    border-radius: 8px;
+    padding: 14px;
+    overflow-x: auto;
+  }
+  .svg-wrap svg { display: block; width: 100%; height: auto; max-width: 100%; }
+  figcaption {
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    max-width: 68ch;
+  }
+
+  .sch-wire, .sch-component { stroke: var(--fg); stroke-width: 2; fill: none; stroke-linecap: round; }
+  .sch-rail { stroke: var(--fg); stroke-width: 2.5; fill: none; }
+  .sch-node { fill: var(--fg); }
+  .sch-diode-fill { fill: var(--fg); stroke: none; }
+  .sch-label { fill: var(--fg); font-size: 13px; font-family: "IBM Plex Mono", monospace; }
+  .sch-value { fill: var(--muted); font-size: 11.5px; font-family: "IBM Plex Mono", monospace; }
+  .sch-adc-box { stroke: var(--accent); stroke-width: 2; fill: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+  .sch-adc-text { fill: var(--accent); font-size: 12.5px; font-weight: 600; font-family: "IBM Plex Mono", monospace; }
+  .sch-piezo { stroke: var(--fg); stroke-width: 2; fill: color-mix(in srgb, var(--fg) 6%, var(--surface)); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  caption { text-align: left; font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: 1.05rem; margin-bottom: 10px; }
+  thead th {
+    text-align: left; font-weight: 600; color: var(--muted);
+    font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 0 10px 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
+  }
+  tbody td {
+    padding: 10px 10px 10px 0; vertical-align: top;
+    border-bottom: 1px solid color-mix(in srgb, var(--fg) 8%, transparent);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  .ref { color: var(--accent); font-weight: 600; }
+  .val { font-weight: 600; white-space: nowrap; }
+  .table-wrap { overflow-x: auto; }
+
+  .note {
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    padding: 12px 16px;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--fg);
+  }
+  .note strong { color: var(--accent); }
+
+  footer { color: var(--muted); font-size: 0.76rem; line-height: 1.6; border-top: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); padding-top: 16px; }
+  footer code { color: var(--fg); }
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<main>
+
+  <header>
+    <p class="kicker">Kosmo Drummer Station — TRIGGERS IN</p>
+    <h1>Piezo trigger input protection circuit</h1>
+    <p class="dek">
+      Every <code>TRIGGERS IN</code> jack feeds a raw piezo signal — the same kind of signal a
+      Roland RT-30H outputs — into one of the Arduino Nano's analog pins. Unclamped, a hard hit can swing
+      well outside the ATmega328P's safe 0–5V input range. This conditions and clamps it first. One circuit,
+      repeated identically for all four trigger channels.
+    </p>
+  </header>
+
+  <figure>
+    <div class="figure-head">
+      <h2>Schematic — one channel</h2>
+      <span class="badge">×4 · P1 trim independent per channel</span>
+    </div>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 660 340" role="img" aria-label="Schematic of the piezo trigger protection circuit: a piezo element loaded by a 470 kilohm fixed resistor in series with a 1 megohm trim potentiometer to ground, feeding through a 1 kilohm series resistor into a node that is filtered by a 100 nanofarad capacitor to ground and clamped by two 1N4148 diodes, one to the plus 5 volt rail and one to ground, before reaching the Nano's ADC pin.">
+
+        <!-- rails -->
+        <line class="sch-rail" x1="260" y1="40" x2="340" y2="40"/>
+        <text class="sch-label" x="300" y="26" text-anchor="middle">+5V</text>
+
+        <line class="sch-rail" x1="80" y1="282" x2="340" y2="282"/>
+        <text class="sch-label" x="68" y="286" text-anchor="end">GND</text>
+
+        <!-- piezo -->
+        <circle class="sch-piezo" cx="80" cy="150" r="24"/>
+        <line class="sch-component" x1="80" y1="130" x2="80" y2="142"/>
+        <line class="sch-component" x1="68" y1="150" x2="92" y2="150"/>
+        <line class="sch-component" x1="80" y1="158" x2="80" y2="170"/>
+        <text class="sch-label" x="80" y="117" text-anchor="middle">PIEZO</text>
+
+        <!-- piezo P+ lead to node A -->
+        <line class="sch-wire" x1="80" y1="110" x2="80" y2="110"/>
+        <line class="sch-wire" x1="80" y1="150" x2="80" y2="110" transform="translate(0,0)"/>
+        <!-- top lead: from circle top (80,126) up to 110, right to node A (150,110) -->
+        <line class="sch-wire" x1="80" y1="126" x2="80" y2="110"/>
+        <line class="sch-wire" x1="80" y1="110" x2="150" y2="110"/>
+        <!-- bottom lead: circle bottom (80,174) down to GND rail -->
+        <line class="sch-wire" x1="80" y1="174" x2="80" y2="282"/>
+
+        <!-- node A -->
+        <circle class="sch-node" cx="150" cy="110" r="3.5"/>
+
+        <!-- R1 (fixed) + P1 (trim pot): vertical, node A down to GND -->
+        <line class="sch-wire" x1="150" y1="110" x2="150" y2="130"/>
+        <polyline class="sch-component" points="150,130 138,138 162,146 138,154 162,162 150,170"/>
+        <text class="sch-label" x="172" y="149" text-anchor="start">R1</text>
+        <text class="sch-value" x="172" y="163" text-anchor="start">470kΩ</text>
+
+        <line class="sch-wire" x1="150" y1="170" x2="150" y2="190"/>
+        <polyline class="sch-component" points="150,190 138,198 162,206 138,214 162,222 150,230"/>
+        <line class="sch-wire" x1="126" y1="228" x2="178" y2="196"/>
+        <polygon class="sch-diode-fill" points="178,196 166,199 172,208"/>
+        <text class="sch-label" x="172" y="209" text-anchor="start">P1</text>
+        <text class="sch-value" x="172" y="223" text-anchor="start">1MΩ trim</text>
+
+        <line class="sch-wire" x1="150" y1="230" x2="150" y2="282"/>
+
+        <!-- R2: horizontal, node A to node B -->
+        <line class="sch-wire" x1="150" y1="110" x2="178" y2="110"/>
+        <polyline class="sch-component" points="178,110 186,98 194,122 202,98 210,122 218,110"/>
+        <line class="sch-wire" x1="218" y1="110" x2="300" y2="110"/>
+        <text class="sch-label" x="194" y="86" text-anchor="middle">R2</text>
+        <text class="sch-value" x="194" y="138" text-anchor="middle">1kΩ</text>
+
+        <!-- node B -->
+        <circle class="sch-node" cx="300" cy="110" r="3.5"/>
+
+        <!-- D1: node B up to +5V -->
+        <line class="sch-wire" x1="300" y1="110" x2="300" y2="96"/>
+        <polygon class="sch-diode-fill" points="290,96 310,96 300,72"/>
+        <line class="sch-component" x1="288" y1="72" x2="312" y2="72"/>
+        <line class="sch-wire" x1="300" y1="72" x2="300" y2="40"/>
+        <text class="sch-label" x="320" y="88" text-anchor="start">D1</text>
+        <text class="sch-value" x="320" y="102" text-anchor="start">1N4148</text>
+
+        <!-- C1: node B down to GND -->
+        <line class="sch-wire" x1="300" y1="110" x2="300" y2="178"/>
+        <line class="sch-component" x1="282" y1="178" x2="318" y2="178"/>
+        <line class="sch-component" x1="282" y1="188" x2="318" y2="188"/>
+        <line class="sch-wire" x1="300" y1="188" x2="300" y2="282"/>
+        <text class="sch-label" x="320" y="177" text-anchor="start">C1</text>
+        <text class="sch-value" x="320" y="191" text-anchor="start">100nF</text>
+
+        <!-- D2 branch: tee off node B, to GND -->
+        <line class="sch-wire" x1="300" y1="110" x2="400" y2="110"/>
+        <circle class="sch-node" cx="340" cy="110" r="3.5"/>
+        <line class="sch-wire" x1="340" y1="110" x2="340" y2="226"/>
+        <polygon class="sch-diode-fill" points="330,250 350,250 340,226"/>
+        <line class="sch-component" x1="328" y1="226" x2="352" y2="226"/>
+        <line class="sch-wire" x1="340" y1="250" x2="340" y2="282"/>
+        <text class="sch-label" x="360" y="230" text-anchor="start">D2</text>
+        <text class="sch-value" x="360" y="244" text-anchor="start">1N4148</text>
+
+        <!-- wire on to ADC box -->
+        <line class="sch-wire" x1="400" y1="110" x2="440" y2="110"/>
+        <rect class="sch-adc-box" x="440" y="84" width="160" height="52" rx="6"/>
+        <text class="sch-adc-text" x="520" y="106" text-anchor="middle">ADC PIN</text>
+        <text class="sch-adc-text" x="520" y="124" text-anchor="middle">A0–A3 · NANO</text>
+      </svg>
+    </div>
+    <figcaption>
+      <strong>R1</strong> + <strong>P1</strong> discharge the piezo and set how long a hit rings. P1 is a trim
+      pot, tuned independently per channel — this device mixes Roland pads with homemade piezo triggers, and
+      the two ring differently, so one fixed value for all four channels isn't enough. R1 keeps the pot from
+      ever being turned down to a dead short. <strong>R2</strong> limits how much current can reach the clamp
+      on a hard hit. <strong>D1</strong>/<strong>D2</strong> clamp the node to the 0–5V the ADC pin can take;
+      <strong>C1</strong> smooths the fast edge without blunting the peak.
+    </figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table>
+      <caption>Component reference</caption>
+      <thead>
+        <tr><th>Ref</th><th>Value</th><th>Role</th><th>Why this value</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="ref">R1</td>
+          <td class="val">470kΩ</td>
+          <td>Fixed loading resistor</td>
+          <td>Floor value in series with P1 — keeps the pot from being turned all the way to a dead short.</td>
+        </tr>
+        <tr>
+          <td class="ref">P1</td>
+          <td class="val">1MΩ trim pot</td>
+          <td>Adjustable loading resistor</td>
+          <td>Wired as a 2-terminal variable resistor (wiper tied to one end), in series with R1. Tuned per channel — Roland pads and homemade piezos ring differently, so a single fixed value doesn't fit both.</td>
+        </tr>
+        <tr>
+          <td class="ref">R2</td>
+          <td class="val">1kΩ</td>
+          <td>Series current limit</td>
+          <td>Keeps clamp current low and source impedance under the ATmega328P's ~10kΩ ADC settling limit.</td>
+        </tr>
+        <tr>
+          <td class="ref">C1</td>
+          <td class="val">100nF</td>
+          <td>Filter</td>
+          <td>τ ≈ 0.1µs with R2 — kills high-frequency ringing, far too fast to blunt the peak.</td>
+        </tr>
+        <tr>
+          <td class="ref">D1</td>
+          <td class="val">1N4148</td>
+          <td>Positive clamp</td>
+          <td>Anode at ADC node, cathode at +5V.</td>
+        </tr>
+        <tr>
+          <td class="ref">D2</td>
+          <td class="val">1N4148</td>
+          <td>Negative clamp</td>
+          <td>Anode at GND, cathode at ADC node.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure>
+    <div class="figure-head">
+      <h2>1N4148 vs. Schottky clamp</h2>
+      <span class="badge">voltage headroom</span>
+    </div>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 600 220" role="img" aria-label="Chart comparing where a 1N4148 diode clamp and a Schottky BAT54S diode clamp sit relative to the ATmega328P's absolute maximum pin voltage of minus 0.5 to 5.5 volts. The 1N4148 clamps to minus 0.7 to 5.7 volts, slightly exceeding the limit on both ends. The Schottky clamps to minus 0.35 to 5.35 volts, staying within the limit.">
+
+        <!-- abs-max danger zones (outside -0.5..5.5) -->
+        <rect x="140" y="30" width="30" height="130" fill="var(--danger)" opacity="0.08"/>
+        <rect x="530" y="30" width="30" height="130" fill="var(--danger)" opacity="0.08"/>
+
+        <!-- abs max boundary dashed lines -->
+        <line x1="170" y1="30" x2="170" y2="160" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <line x1="530" y1="30" x2="530" y2="160" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text class="sch-value" x="170" y="20" text-anchor="middle">ABS MIN −0.5V</text>
+        <text class="sch-value" x="530" y="20" text-anchor="middle">ABS MAX 5.5V</text>
+
+        <!-- ADC safe range reference ticks -->
+        <line x1="200" y1="155" x2="200" y2="165" stroke="var(--muted)" stroke-width="1.5"/>
+        <line x1="500" y1="155" x2="500" y2="165" stroke="var(--muted)" stroke-width="1.5"/>
+        <text class="sch-value" x="200" y="178" text-anchor="middle">0V</text>
+        <text class="sch-value" x="500" y="178" text-anchor="middle">5V</text>
+        <text class="sch-value" x="350" y="178" text-anchor="middle">ADC safe range</text>
+
+        <!-- axis -->
+        <line x1="140" y1="160" x2="560" y2="160" stroke="var(--muted)" stroke-width="1.5"/>
+
+        <!-- 1N4148 bar: -0.7 (158) to 5.7 (542), overshoot outside 170..530 -->
+        <rect x="158" y="46" width="12" height="24" fill="var(--danger)" opacity="0.6"/>
+        <rect x="170" y="46" width="360" height="24" fill="var(--accent)" opacity="0.55"/>
+        <rect x="530" y="46" width="12" height="24" fill="var(--danger)" opacity="0.6"/>
+        <text class="sch-label" x="128" y="63" text-anchor="end">1N4148</text>
+
+        <!-- Schottky bar: -0.35 (179) to 5.35 (521), fully within bounds -->
+        <rect x="179" y="98" width="342" height="24" fill="var(--accent)" opacity="0.55"/>
+        <text class="sch-label" x="128" y="115" text-anchor="end">Schottky</text>
+      </svg>
+    </div>
+    <figcaption>
+      The 1N4148's ~0.6–0.7V forward drop clamps slightly past the ATmega328P's strict absolute-max rating
+      (the small red slivers) — standard, widely-survived practice since R2 limits clamp current and the
+      event lasts microseconds. A Schottky pair like the <code>BAT54S</code> clamps tighter and stays
+      fully inside the rated range, at marginal extra cost.
+    </figcaption>
+  </figure>
+
+  <div class="note">
+    <strong>Tuning note.</strong> Set P1 per channel against the pad actually wired to it: raise it if soft
+    hits don't register, lower it if hits ring into false re-triggers before the firmware's dead-time window
+    closes. Expect Roland pads and homemade piezos to land at different settings — that's the point of P1.
+  </div>
+
+  <footer>
+    kosmo-drummer-station · <code>hardware/README.md</code> (Rear panel → TRIGGERS IN) ·
+    <code>hardware/BOM.md</code> (Internal / protection circuitry)
+  </footer>
+
+</main>

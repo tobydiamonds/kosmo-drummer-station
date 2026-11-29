@@ -54,7 +54,11 @@ First pass, derived from `hardware/README.md` and the baselined specs (`openspec
 
 | Part | Qty | Status | Notes |
 |---|---|---|---|
-| Piezo trigger input protection circuit (loading resistor + clamping) | 4 | TBD | Values not yet designed — see `hardware/README.md`'s TRIGGERS IN TODO |
+| 470kΩ resistor (piezo loading floor, R1) | 4 | Confirmed | 1 per trigger; fixed floor in series with P1, stops the trim pot from reaching a dead short |
+| 1MΩ trim potentiometer (piezo loading trim, P1) | 4 | Confirmed | 1 per trigger; internal PCB-mount trimmer, not a front-panel control. Tuned per channel — this device mixes Roland pads with homemade piezos, which ring differently, so sensitivity isn't a one-size-fits-all value — see `hardware/piezo-protection-circuit.html` |
+| 1kΩ resistor (series current-limit, R2) | 4 | Confirmed | 1 per trigger; limits clamp-diode current, keeps ADC source impedance low |
+| 100nF ceramic capacitor (filter, C1) | 4 | Confirmed | 1 per trigger; filters high-frequency ringing/noise |
+| 1N4148 diode (clamp, D1/D2) | 8 | Confirmed | 2 per trigger (to +5V and to GND); BAT54S dual-Schottky is a tighter-clamping alternative if preferred |
 | Internal USB cable (Nano ↔ Pi) | 1 | Confirmed | Runtime serial link |
 | Internal USB cable (Scarlett 2i2 ↔ Pi) | 1 | Confirmed | Audio output |
 | Power supply | 1 | TBD | Depends on Power connector decision above |
@@ -65,7 +69,6 @@ First pass, derived from `hardware/README.md` and the baselined specs (`openspec
 - [ ] Display technology/part (front panel) — nothing chosen yet.
 - [ ] Power connector + supply (rear panel) — dedicated jack vs. shared Kosmo case bus not decided.
 - [ ] microSD card capacity.
-- [ ] Piezo input protection circuit values (resistor/diode selection).
 - [ ] Scarlett 2i2 generation.
 - [ ] Sanity-check the 29-input / 8-output tally against the final control list before ordering shift-register chip quantities.
 - [ ] Mode LED → RGB now uses all 8 outputs of the single 74HC595 (0 spare) — a second chip is needed if any further LED/output is added later.
