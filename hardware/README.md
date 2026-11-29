@@ -25,6 +25,8 @@ Full rationale for the decisions below (alternatives considered, trade-offs) is 
 
 ## Rear panel
 
+![Rear panel mockup](https://raw.githubusercontent.com/tobydiamonds/kosmo-drummer-station/main/rear%20panel%20mockup.png)
+
 - **TRIGGERS IN** x4 — 1/4" (6.35mm) mono TS jacks, one per trigger. Piezo-based, velocity-sensitive (hit intensity scales playback volume up to the front-panel T<n> VOL ceiling). Mixes Roland pads (e.g. RT-30H) with homemade piezo triggers across channels — same sensor technology, but different pulse shape/amplitude, so sensitivity has to be tunable per channel, not just per device.
   - **Input conditioning/protection circuit** (identical topology per trigger, ×4; see `hardware/piezo-protection-circuit.html` for the full schematic). Nodes: **P+** (piezo positive terminal), **GND** (piezo negative terminal/ground), **ADC** (signal into the Nano's analog pin, A0-A3).
     - **R1 (470kΩ, fixed)** in series with **P1 (1MΩ trim pot, wired as a 2-terminal variable resistor)**, together across P+ and GND — discharge/loading network. Sets the sensitivity-vs-decay trade-off (lower = faster decay/less sensitive, higher = more sensitive/more ringing risk). P1 is tuned per channel against the pad actually wired to it; R1 is a floor value so P1 can't be turned down to a dead short.
@@ -42,6 +44,10 @@ Full rationale for the decisions below (alternatives considered, trade-offs) is 
 - **Power**.
 
 ## Front panel
+
+![Front panel mockup](https://raw.githubusercontent.com/tobydiamonds/kosmo-drummer-station/main/front%20panel%20mockup.png)
+
+![Front panel mockup with component types labeled](https://raw.githubusercontent.com/tobydiamonds/kosmo-drummer-station/main/front%20panel%20mockup%20%28components%29.png)
 
 - Primary **selector**: rotary push-encoder. Long-press toggles Play/Edit mode; short-press changes Edit mode page; also used to confirm/save.
 - **BACK** button: discards pending Edit mode changes.
